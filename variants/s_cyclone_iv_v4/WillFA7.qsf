@@ -162,6 +162,7 @@ set_global_assignment -name VHDL_FILE ../../rtl/common/byte_to_decimal.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/count_to_zero.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/cpu68.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/cpu_clk_gen.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/common/cycle_pad.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/detect_sw.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/EEprom.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/Flash_ROM.vhd

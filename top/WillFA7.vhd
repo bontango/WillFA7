@@ -178,6 +178,11 @@ signal cpu_clk		:  std_logic;  --894KHz for Williams
 signal mem_clk		:  std_logic;  --894KHz shifted for mem access without glitches
 signal clk_14		:  std_logic; -- 14,28MHz from PLL
 signal reset_h		: 	std_logic;
+-- x.31 cycle exact CPU timing (rtl/common/cycle_pad.vhd)
+signal cpu_hold		:  std_logic;
+signal cpu_fetch		:  std_logic;  -- cpu68 in fetch_state
+signal cpu_decode		:  std_logic;  -- cpu68 in decode_state
+signal cpu_opcode		:  std_logic_vector(7 downto 0);
 signal reset_l	 	: std_logic := '0';
 signal boot_phase	: 	std_logic_vector(3 downto 0) := "0000";
 signal boot_phase_dig	: 	std_logic_vector(3 downto 0);
@@ -1127,10 +1132,32 @@ port map(
 	address => cpu_addr,
 	data_in => cpu_din,
 	data_out => cpu_dout,
-	hold => '0',
+	hold => cpu_hold,
 	halt => '0',
 	irq => cpu_irq,
-	nmi => cpu_nmi
+	nmi => cpu_nmi,
+	fetch_o => cpu_fetch,
+	decode_o => cpu_decode,
+	opcode_o => cpu_opcode
+);
+
+-- x.31 cycle exact timing: cpu68 needs fewer cycles than a 6800 for most
+-- instructions. The System 3 operating system times sound/lamp sequences and
+-- score counting with software delay loops, so Hot Tip and Lucky Seven were
+-- reported too fast. cycle_pad repeats the opcode fetch cycle via 'hold' until
+-- the previous instruction has taken as many cycles as on a real 6800 (table as
+-- in MAME/pinmame m6800). The wait cycles are repeated ROM reads, PIA accesses
+-- are never stretched. Always on. The IRQ generator keeps running from the free
+-- running cpu_clk, so the IRQ time base stays exact. Same module as WillFA11 v1.29.
+PAD: entity work.cycle_pad
+port map(
+	clk => cpu_clk,
+	rst => reset_h,
+	enable => '1',
+	fetch => cpu_fetch,
+	decode => cpu_decode,
+	opcode => cpu_opcode,
+	hold => cpu_hold
 );
 
 

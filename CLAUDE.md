@@ -174,7 +174,8 @@ Quartus-Hierarchienamen und die Constraints brechen stumm.
 
 | Modul | Datei | Zweck |
 |---|---|---|
-| cpu68 | `rtl/common/cpu68.vhd` | Motorola 6800/6801 (OpenCores, John E. Kent, GPL), v0.85 |
+| cpu68 | `rtl/common/cpu68.vhd` | Motorola 6800/6801 (OpenCores, John E. Kent, GPL), v0.87 – Zusammenführung der WillFA7- (DAA, NMI) und WillFA11-Zweige (TPA, SWI/IRQ, `fetch_o`/`decode_o`/`opcode_o`) |
+| cycle_pad | `rtl/common/cycle_pad.vhd` | streckt jeden cpu68-Befehl über `hold` auf die Taktzahl eines echten 6800 (seit x.31, immer an, aus WillFA11 v1.29). v1.1: Tabelle liest unbedingt, damit sie in M4K/M9K landet – auf Cyclone II sonst 291 / 288 LABs. Nur die MPU-CPU, nicht `WISOF` |
 | pia6821 | `rtl/common/pia6821.vhd` | PIA, 5 Instanzen |
 | SD_Card | `rtl/common/SD_Card.vhd` | SPI-SD-Controller, lädt die Spiel-ROMs. Generics `Read_Bytes`, `Slot_Sectors`, `Check_CRC`, `CRC_Bytes`, dazu seit x.30 `Sound_*` für den zweiten Lesedurchgang (nur `HAS_SOUND`). Überall 24 Sektoren je Spiel, keine CRC |
 | Flash_ROM | `rtl/common/Flash_ROM.vhd` | liest die Spiel-ROMs aus dem EPCS16 (Cyclone II: EPCS4), wenn `SD_Card` „keine Karte" meldet (`o_no_card`, Fehler 1–4). Nur `HAS_FLASH_ROM` |

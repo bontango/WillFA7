@@ -78,6 +78,16 @@
 --
 -- 11th Mar 2026 0.85 					Claud Code & bontango www.lisy.dev
 -- NMI bug solved?
+--
+-- 15th Nov 2026 0.87 					Claude Code & bontango www.lisy.dev
+-- merge of the WillFA7 branch (0.84/0.85 above: DAA, NMI) and the WillFA11 branch
+-- (its 0.84-0.86, bontango 2025/2026):
+--  * tpa sets bits 7&6 of acca to '1' (as on a real 6800)
+--  * an IRQ during SWI did not work: after pushing cc onto the stack SWI is checked
+--    before IRQ and enters int_mask_state (sets IBIT, like a hardware interrupt)
+--    NMI keeps the WillFA7 0.85 condition (nmi_ack)
+--  * new outputs fetch_o, decode_o and opcode_o for cycle_pad.vhd, which pads every
+--    instruction to the cycle count of a real 6800 via 'hold' (no change to the core)
 
 library ieee;
 use IEEE.STD_LOGIC_1164.ALL;
@@ -98,7 +108,10 @@ entity cpu68 is
 		irq:      in  std_logic;
 		nmi:      in  std_logic;
 		test_alu: out std_logic_vector(15 downto 0);
-		test_cc:  out std_logic_vector(7 downto 0)
+		test_cc:  out std_logic_vector(7 downto 0);
+		fetch_o:  out std_logic;                     -- 0.87: in fetch_state (opcode fetch)
+		decode_o: out std_logic;                     -- 0.87: in decode_state (opcode_o valid)
+		opcode_o: out std_logic_vector(7 downto 0)   -- 0.87: current op code
 		);
 end;
 
@@ -727,7 +740,7 @@ begin
 	 when alu_daa =>
 	   out_alu   <= left + ("00000000" & daa_reg);
 	 when alu_tpa =>
-	   out_alu <= "00000000" & cc;
+	   out_alu <= "0000000011" & cc(5 downto 0); -- 0.87 bits 7&6 read as '1'
   	 when others =>
 	   out_alu   <= left; -- nop
     end case;
@@ -916,6 +929,15 @@ end process;
 -- Detect Edge of NMI interrupt
 --
 ------------------------------------
+
+------------------------------------
+--
+-- 0.87 instruction boundaries for cycle_pad
+--
+------------------------------------
+fetch_o  <= '1' when state = fetch_state else '0';
+decode_o <= '1' when state = decode_state else '0';
+opcode_o <= op_code;
 
 nmi_handler : process( clk, rst )
 begin
@@ -3823,9 +3845,16 @@ process( state, op_code, cc, ea, irq, nmi_req, nmi_ack, hold, halt )
 			      next_state <= vect_hi_state;
 			    else
 					--
+					-- 0.87 check for SWI first (an IRQ may have gone high while
+					-- SWI pushed its bytes); SWI sets IBIT like a hardware interrupt
+					--
+				   if op_code = "00111111" then
+		  			  iv_ctrl    <= swi_iv;
+			        next_state <= int_mask_state;
+					--
 					-- IRQ is level sensitive
 					--
-				   if (irq = '1') and (cc(IBIT) = '0') then
+				   elsif (irq = '1') and (cc(IBIT) = '0') then
 		  			  iv_ctrl    <= irq_iv;
 			        next_state <= int_mask_state;
                else
@@ -3833,9 +3862,6 @@ process( state, op_code, cc, ea, irq, nmi_req, nmi_ack, hold, halt )
 					  when "00111110" => -- WAI (wait for interrupt)
                    iv_ctrl    <= latch_iv;
 	                next_state <= int_wai_state;
-					  when "00111111" => -- SWI (Software interrupt)
-                   iv_ctrl    <= swi_iv;
-	                next_state <= vect_hi_state;
 					  when others => -- bogus interrupt (return)
                    iv_ctrl    <= latch_iv;
 	                next_state <= rti_state;

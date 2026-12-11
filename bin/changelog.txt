@@ -22,3 +22,10 @@
 -- vx.21 move into one shared source tree (github.com/bontango/WillFA7), no functional change, not hardware tested
 -- vx.22 sound board variant 6.22 in the shared tree (WISOF 0.9), one 64 KByte SD card format with CRC16 for all boards, 7 digit boot message, is_sys3 fix
 -- vx.30 back to the x.20 SD card format (no CRC, .22 cards do not run), game roms from the configuration flash when no SD card answers (flash fallback untested)
+-- v x.31 11.2026 cycle exact CPU timing (cycle_pad from WillFA11, every instruction padded to real 6800 cycles), cpu68 0.87 (TPA, SWI/IRQ), fixes Hot Tip / Lucky Seven running too fast, hardware tested
+--        4.31  cyclone_10\willfa7_v431.jic
+--        1.31  Cyclone_II\WillFA7_v131.pof
+--        5.31  dev_open\willfa7_v531.jic
+--        2.31  Cyclone_IV\FPGA_board_v3.x\willfa7_v231.jic
+--        3.31  Cyclone_IV\FPGA_board_v4.x\willfa7_v331.jic
+--        6.31  WillFA7S\willfa7_v631.jic

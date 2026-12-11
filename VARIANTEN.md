@@ -34,11 +34,20 @@ Funktionsstände: `.17` EEprom-Write-Robustness · `.18` Switch-Debouncer · `.1
 Spec-Sol-Debounce über DIP4 · `.20` Switch-Debounce-Maske spielabhängig + Fix `LED_active` =
 Blanking-Leitung · `.21` Monorepo (kein Funktionsunterschied zu `.20`) · `.22` Soundkarten-Variante
 im gemeinsamen Top-Level, eine `SD_Card` für alle, Platinenhülle für Cyclone II,
-Soundkarten-Kern auf WISOF 0.9 (Abschnitt 3).
+Soundkarten-Kern auf WISOF 0.9 (Abschnitt 3) · `.30` x.20-Karte für alle + Flash-Rückfall ·
+`.31` zyklusgenaues CPU-Timing (`cycle_pad.vhd` aus WillFA11), cpu68 0.87.
 
 **x.30 liegt für alle sechs Varianten in `bin/`** – 6.30 seit 16.10.2026, die übrigen seit
 21.10.2026, je eine Release-`.jic` ohne ROMs (Cyclone II: `.pof`) und daneben die lokale
 `*_roms.jic` mit den Spielen im Flash (git-ignoriert). `.22` wurde nie veröffentlicht.
+
+**x.31 liegt für alle sechs Varianten in `bin/`** (gebaut 15.11.2026, Release 11.12.2026,
+erfolgreich getestet). Anlass war eine Anwendermeldung,
+nach der Hot Tip und Lucky Seven 1,5- bis 2-mal zu schnell laufen (Contact normal). Ursache vermutet:
+cpu68 braucht weniger Takte als ein 6800, und das System-3-Betriebssystem (`white1`/`white2`)
+taktet Ton-/Lampenfolgen und das Hochzählen mit Warteschleifen (`$731A`/`$7324`/`$732E`, Zählwerte aus
+`$604B`–`$6052` des Spiel-ROMs). Warum Contact mit demselben Betriebssystem nicht auffällt, ist offen.
+Auf Cyclone II liegt die Opcodetabelle in einem M4K (4571 / 4608 LE).
 
 ## 2. Ressourcen auf Funktionsstand `.22`
 
@@ -319,6 +328,10 @@ Slot-Adresse oberhalb von Spiel 0 stimmt (030000h + 17 × 2800h), und die Bit-Re
 der ROM-Daten ist richtig (siehe Flash-Abschnitt unten). **Nicht** geprüft: Boot mit Karte,
 Fehler 8 mit der ROM-freien `.pof`, eine zweite Spielnummer, alle übrigen Punkte der Liste.
 Die übrigen Boards sind auf x.30 weiterhin ungetestet.
+
+**x.31 ist erfolgreich getestet** (Rückmeldung Ralf, 11.12.2026; Board und Spiele nicht
+notiert). Prüfpunkte waren: Hot Tip / Lucky Seven im Tempo wie PinMAME, Contact und Alien Poker
+unverändert.
 
 **Der Test der WillFA7S läuft seit 02.08.2026.** Das Ergebnis gehört hierher, in diesen
 Abschnitt – mit Datum, Spiel und Fundstelle.

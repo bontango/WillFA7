@@ -20,11 +20,13 @@
 -- x.30   back to the x.20 SD card (12 KByte slots, no CRC) for every board, Cyclone II
 --        included; the sound board ROMs in a second area of the card. Game ROMs from
 --        the configuration flash when no card answers (HAS_FLASH_ROM, WillFA7S so far)
+-- x.31   cycle exact CPU timing: cycle_pad.vhd (from WillFA11) pads every cpu68
+--        instruction to the cycle count of a real 6800; cpu68 0.87 (TPA, SWI/IRQ)
 --
 library ieee;
 use ieee.std_logic_1164.all;
 
 package version_pkg is
 	constant SW_SUB1 : std_logic_vector(3 downto 0) := x"3";
-	constant SW_SUB2 : std_logic_vector(3 downto 0) := x"0";
+	constant SW_SUB2 : std_logic_vector(3 downto 0) := x"1";
 end package;
