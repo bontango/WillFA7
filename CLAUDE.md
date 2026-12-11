@@ -349,6 +349,12 @@ Welches Layout gilt, folgt aus `ROM_COUNT` (`FL_BASE`/`FL_SLOT`/`FL_FIRST`/`FL_B
   ohne die Zeile legt Quartus 13 den Bitstream **hinter** die Hex-Daten, und das Board
   bootet nicht mehr. Kontrolle immer in `willfa7_roms.map`: `Page_0` muss bei 0x00000000
   beginnen.
+  **`.pof` mit ROMs** (Active Serial, z. B. USB-Blaster im AS-Modus): danach
+  `scripts\jic_to_pof.ps1 -Jic bin\Cyclone_II\willfa7_v<nnn>_roms.jic -Template bin\Cyclone_II\WillFA7_v<nnn>.pof -Out bin\Cyclone_II\willfa7_v<nnn>_roms.pof`.
+  Das Skript setzt das Flash-Abbild der `.jic` (Paket 28) in die Release-`.pof` (Paket 17)
+  und rechnet die CRC-16/X-25 am Dateiende neu; Flash-Inhalt = `.jic` byteweise. Geprüft
+  11.12.2026 mit v1.31: `quartus_cpf -c *_roms.pof x.rpd` liest die Datei fehlerfrei, `.rpd` =
+  Abbild. Auf dem Board noch nicht gebrannt. `*_roms.pof` ist git-ignoriert.
 - **Pins:** die vier Konfigurationspins (E22/E144: DCLK 12, DATA0 13, nCSO 8, ASDO 6;
   F17 der `cyclone_iv_v3`: DCLK H1, DATA0 H2, nCSO D2, ASDO C1) als
   `FLASH_DCLK`, `FLASH_DATA0`, `FLASH_NCS`, `FLASH_ASDO` in `pins.tcl`; `device.tcl` gibt
