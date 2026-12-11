@@ -112,9 +112,9 @@ Bits und der Slack. `check.ps1 -Fit` vergleicht dagegen.
 - Nach einem Release, das die Zahlen bewusst verschiebt, gehört die Baseline neu gemessen –
   sonst schlägt sie bei jeder späteren Prüfung an und wird irgendwann ignoriert.
 
-**Stand:** `baseline.csv` ist am 02.08.2026 auf Funktionsstand `.22` nachgemessen, für alle
-sechs aktiven Varianten. Die Zahlen stehen auch in `VARIANTEN.md`
-Abschnitt 2. `check.ps1` hat keine Option, die Baseline zu schreiben – die Datei wird von
+**Stand:** `baseline.csv` ist am 11.12.2026 auf Funktionsstand `.31` nachgemessen, für alle
+sechs aktiven Varianten (`cycle_pad`: +46 bis +71 LE, je +1024 Memory Bits; Cyclone II
+4571 / 4608 LE). `VARIANTEN.md` Abschnitt 2 zeigt noch den Stand `.22`. `check.ps1` hat keine Option, die Baseline zu schreiben – die Datei wird von
 Hand gepflegt, damit niemand eine Abweichung wegdrücken kann, ohne sie erklärt zu haben.
 
 ## Git
