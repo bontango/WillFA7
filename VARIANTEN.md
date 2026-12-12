@@ -333,6 +333,14 @@ Die übrigen Boards sind auf x.30 weiterhin ungetestet.
 notiert). Prüfpunkte waren: Hot Tip / Lucky Seven im Tempo wie PinMAME, Contact und Alien Poker
 unverändert.
 
+**12.12.2026, 1.31 (Cyclone II), Schreibtisch:** `willfa7_v131_roms.pof` (ROMs im EPCS4,
+per AS gebrannt) brennt nach dem Umbau von `scripts\jic_to_pof.ps1` fehlerfrei, das Board
+bootet und zeigt den Default-Highscore im Wechsel mit `000000`. Beim Aufbuchen fror die
+Anzeige zunächst ein – ebenso mit `WillFA7_v130.pof` –, nach einem Boot mit **NVRAM-Init
+(DIP1)** lief das Spiel normal. Ursache also der alte CMOS-Inhalt im EEPROM, kein Fehler im
+FPGA. Merkregel: friert ein Spiel nach Board-, Versions- oder Spielwechsel ein, zuerst
+NVRAM-Init. Test im Gerät steht aus.
+
 **Der Test der WillFA7S läuft seit 02.08.2026.** Das Ergebnis gehört hierher, in diesen
 Abschnitt – mit Datum, Spiel und Fundstelle.
 

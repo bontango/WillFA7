@@ -350,11 +350,17 @@ Welches Layout gilt, folgt aus `ROM_COUNT` (`FL_BASE`/`FL_SLOT`/`FL_FIRST`/`FL_B
   bootet nicht mehr. Kontrolle immer in `willfa7_roms.map`: `Page_0` muss bei 0x00000000
   beginnen.
   **`.pof` mit ROMs** (Active Serial, z. B. USB-Blaster im AS-Modus): danach
-  `scripts\jic_to_pof.ps1 -Jic bin\Cyclone_II\willfa7_v<nnn>_roms.jic -Template bin\Cyclone_II\WillFA7_v<nnn>.pof -Out bin\Cyclone_II\willfa7_v<nnn>_roms.pof`.
-  Das Skript setzt das Flash-Abbild der `.jic` (Paket 28) in die Release-`.pof` (Paket 17)
-  und rechnet die CRC-16/X-25 am Dateiende neu; Flash-Inhalt = `.jic` byteweise. Geprüft
-  11.12.2026 mit v1.31: `quartus_cpf -c *_roms.pof x.rpd` liest die Datei fehlerfrei, `.rpd` =
-  Abbild. Auf dem Board noch nicht gebrannt. `*_roms.pof` ist git-ignoriert.
+  `scripts\jic_to_pof.ps1 -Jic bin\Cyclone_II\willfa7_v<nnn>_roms.jic -Out bin\Cyclone_II\willfa7_v<nnn>_roms.pof`
+  (`-Sof`, Default `variants\cyclone_ii\output_files\WillFA7.sof`, muss derselbe Build sein
+  wie die `.jic` – sonst bricht das Skript ab). Das Skript lässt `quartus_cpf` 13.0sp1 aus der
+  `.sof` eine **unkomprimierte** EPCS4-`.pof` als Vorlage bauen, setzt das Flash-Abbild der
+  `.jic` (Paket 28) in deren Paket 17 und rechnet die CRC-16/X-25 am Dateiende neu;
+  Flash-Inhalt = `.jic` byteweise. **Nicht die Release-`.pof` als Vorlage nehmen:** deren
+  Paket 26 (`Page_0 <start> <länge in bit>`) beschreibt den *komprimierten* Bitstream
+  (0xA9A84), die `.jic` trägt den unkomprimierten (0x135080). Mit dieser Mischung brach der
+  Programmer bei **16 %** mit `fail` ab (so gebaut bis 11.12.2026). Seit 12.12.2026 mit v1.31
+  am Schreibtisch getestet: brennt, bootet, Spiel läuft. Die ROM-Daten ab 030000h stehen in
+  keiner Seitenbeschreibung – stört den Programmer nicht. `*_roms.pof` ist git-ignoriert.
 - **Pins:** die vier Konfigurationspins (E22/E144: DCLK 12, DATA0 13, nCSO 8, ASDO 6;
   F17 der `cyclone_iv_v3`: DCLK H1, DATA0 H2, nCSO D2, ASDO C1) als
   `FLASH_DCLK`, `FLASH_DATA0`, `FLASH_NCS`, `FLASH_ASDO` in `pins.tcl`; `device.tcl` gibt
