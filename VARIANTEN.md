@@ -339,7 +339,14 @@ bootet und zeigt den Default-Highscore im Wechsel mit `000000`. Beim Aufbuchen f
 Anzeige zunächst ein – ebenso mit `WillFA7_v130.pof` –, nach einem Boot mit **NVRAM-Init
 (DIP1)** lief das Spiel normal. Ursache also der alte CMOS-Inhalt im EEPROM, kein Fehler im
 FPGA. Merkregel: friert ein Spiel nach Board-, Versions- oder Spielwechsel ein, zuerst
-NVRAM-Init. Test im Gerät steht aus.
+NVRAM-Init. Test im Gerät steht aus. **Nachtrag:** dieser Boot lief über die SD-Karte – die
+ROMs ab 030000h waren gar nicht im Flash (siehe 14.12.).
+
+**14.12.2026, 1.31 (Cyclone II), Boot ohne SD-Karte:** mit der `willfa7_v131_roms.pof` vom
+12.12. blinkte ohne Karte die SD-Error-LED (Fehler 8, Flash leer). Ursache: der Programmer
+brennt per AS nur den Bereich, den `Page_0` in Paket 26 beschreibt, und der endete mit dem
+Bitstream bei 0x026A0F. `scripts\jic_to_pof.ps1` setzt die Seite jetzt über das ganze EPCS4;
+mit dieser `.pof` startet das Board ohne Karte aus dem Flash.
 
 **Der Test der WillFA7S läuft seit 02.08.2026.** Das Ergebnis gehört hierher, in diesen
 Abschnitt – mit Datum, Spiel und Fundstelle.

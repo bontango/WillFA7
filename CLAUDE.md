@@ -121,7 +121,7 @@ darf, eine Änderung von der ersten Zeile bis zum Release – steht in `WORKFLOW
 | `ROM_COUNT` | 5 oder 6 ROM-Bloecke à 2K. 5 heisst: kein rom0, Fenster 0 des Images wird gelesen und verworfen, 5000h–57FF liest FF, Defender und Star Light laufen nicht. **Seit `.22` kein Kartenformat mehr** – das ist für alle gleich. |
 | `HAS_MONITOR` | USB-Monitor-API, ca. 550 LE |
 | `HAS_SOUND` | integrierte Soundkarte, ca. 850 LE und 165 kBit. Aendert ausserdem die DIP-Matrix und ist das einzige, was den Soundbereich der Karte liest (zweiter Lesedurchgang von `SD_Card`). **`docs/soundcard_variant.md`** |
-| `HAS_FLASH_ROM` | Spiel-ROMs aus dem Konfigurationsflash, wenn keine SD-Karte antwortet (`rtl/common/Flash_ROM.vhd`). **Seit x.30 auf allen Varianten**, auf `cyclone_ii` mit kompaktem Layout (EPCS4) über den ASMI-Block; in Hardware noch auf keinem Board getestet. Abschnitt „Konfigurationsflash" unten. |
+| `HAS_FLASH_ROM` | Spiel-ROMs aus dem Konfigurationsflash, wenn keine SD-Karte antwortet (`rtl/common/Flash_ROM.vhd`). **Seit x.30 auf allen Varianten**, auf `cyclone_ii` mit kompaktem Layout (EPCS4) über den ASMI-Block; in Hardware bisher nur auf `cyclone_ii` getestet (1.30 per `.jic`, 1.31 per `.pof`). Abschnitt „Konfigurationsflash" unten. |
 | `SD_CHECK_CRC` | CRC16-CCITT der Karte prüfen. **Seit x.30 überall `false`** – die Karte trägt keine CRC mehr (x.20-Format). Die Logik ist in `SD_Card` geblieben, passt aber nicht zum Soundbereich. |
 
 `variants/<name>/variant.psd1` (von den Skripten gelesen): `RtlFamily`, `Options`,
@@ -358,9 +358,12 @@ Welches Layout gilt, folgt aus `ROM_COUNT` (`FL_BASE`/`FL_SLOT`/`FL_FIRST`/`FL_B
   Flash-Inhalt = `.jic` byteweise. **Nicht die Release-`.pof` als Vorlage nehmen:** deren
   Paket 26 (`Page_0 <start> <länge in bit>`) beschreibt den *komprimierten* Bitstream
   (0xA9A84), die `.jic` trägt den unkomprimierten (0x135080). Mit dieser Mischung brach der
-  Programmer bei **16 %** mit `fail` ab (so gebaut bis 11.12.2026). Seit 12.12.2026 mit v1.31
-  am Schreibtisch getestet: brennt, bootet, Spiel läuft. Die ROM-Daten ab 030000h stehen in
-  keiner Seitenbeschreibung – stört den Programmer nicht. `*_roms.pof` ist git-ignoriert.
+  Programmer bei **16 %** mit `fail` ab (so gebaut bis 11.12.2026). **Der Programmer brennt
+  nur den Bereich, den `Page_0` beschreibt.** Mit der Bitstream-Länge (0x135080 Bit, bis
+  0x026A0F) blieben die ROMs ab 030000h leer: mit Karte bootet das Board, ohne Karte Fehler 8
+  (so gebaut 12.12.2026, gefunden 14.12.2026). Seitdem streckt das Skript `Page_0` über das
+  ganze EPCS4 (`00400000` Bit, gleiche Stellenzahl, CRC neu). Mit v1.31 am 14.12.2026 in
+  Hardware bestätigt: Boot ohne SD-Karte aus dem Flash. `*_roms.pof` ist git-ignoriert.
 - **Pins:** die vier Konfigurationspins (E22/E144: DCLK 12, DATA0 13, nCSO 8, ASDO 6;
   F17 der `cyclone_iv_v3`: DCLK H1, DATA0 H2, nCSO D2, ASDO C1) als
   `FLASH_DCLK`, `FLASH_DATA0`, `FLASH_NCS`, `FLASH_ASDO` in `pins.tcl`; `device.tcl` gibt

@@ -21,7 +21,10 @@
   version into an uncompressed EPCS4 .pof (no hex block - that one it accepts). The script
   checks that this bitstream is byte for byte the one in the .jic, swaps in the flash
   image of the .jic (bitstream plus game ROMs from 030000h) and fixes the CRC.
-  Hardware tested 12.12.2026 with v1.31 on the desk: programs, boots, game runs.
+  The Programmer also writes only the range of that page. With the bitstream length
+  there the game ROMs from 030000h stayed erased: boot with SD card fine, without card
+  error 8 (found 14.12.2026). So Page_0 is now stretched over the whole EPCS4
+  (0x400000 bits). Hardware tested 14.12.2026 with v1.31: boots without SD card.
 
   The output contains copyrighted game ROMs: name it *_roms.pof (git-ignored).
 
@@ -157,6 +160,18 @@ for ($i = 0; $i -le $last; $i++) {
 
 $od = [byte[]]$td.Clone()
 [Array]::Copy($jd, $jImg.Pos + 6, $od, $tImg.Pos + 6, $jImg.Len)
+
+# tag 26: stretch Page_0 over the whole flash. The Programmer writes only the range the
+# page describes - with the bitstream length the game ROMs from 030000h stayed erased
+# (error 8 without SD card, until 14.12.2026). Same number of hex digits, packet length
+# unchanged.
+$pPkt = $tp | Where-Object Tag -eq 26
+$pText = [Text.Encoding]::ASCII.GetString($od, $pPkt.Pos + 6, $pPkt.Len)
+$m = [regex]::Matches($pText, 'Page_0 [0-9A-F]{8} ([0-9A-F]{8});')
+if ($m.Count -ne 1) { throw "tag 26: no single 'Page_0 <start> <length>' entry" }
+$bits = ('{0:X8}' -f (($tImg.Len - 12) * 8))
+$at = $pPkt.Pos + 6 + $m[0].Groups[1].Index
+[Array]::Copy([Text.Encoding]::ASCII.GetBytes($bits), 0, $od, $at, 8)
 $crc = Get-Crc16X25 $od ($tCrc.Pos + 6)
 $od[$tCrc.Pos + 6] = [byte]($crc -band 0xFF)
 $od[$tCrc.Pos + 7] = [byte]($crc -shr 8)
